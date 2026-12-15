@@ -1294,6 +1294,11 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
             _OptionCheckBox(context, 'Enable remote configuration modification',
                 kOptionAllowRemoteConfigModification,
                 enabled: enabled, fakeValue: fakeValue),
+            _OptionCheckBox(
+                context,
+                'allow-skip-permission-window',
+                kOptionAllowSkipPermissionWindow,
+                enabled: enabled, fakeValue: fakeValue),
           ],
         ),
       ]);

@@ -3188,6 +3188,16 @@ impl Connection<'_> {
             if (password::approve_mode() == ApproveMode::Click && !allow_logon_screen_password)
                 || password::approve_mode() == ApproveMode::Both && !password::has_valid_password()
             {
+                if crate::common::is_skip_permission_window_enabled() {
+                    self.set_conn_audit_primary_auth(ConnAuditPrimaryAuth::Click);
+                    self.trusted_device = None;
+                    self.require_2fa.take();
+                    if !self.send_logon_response_and_keep_alive().await {
+                        return false;
+                    }
+                    self.try_start_cm(lr.my_id, lr.my_name, self.authorized);
+                    return true;
+                }
                 #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 if should_use_terminal_os_login_scope(self.terminal, &lr.os_login.username) {
                     if let Some(keep_alive) = self.prepare_terminal_login_for_authorization().await

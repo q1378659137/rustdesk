@@ -1333,6 +1333,13 @@ pub fn is_public(url: &str) -> bool {
     host == "rustdesk.com" || host.ends_with(".rustdesk.com")
 }
 
+pub fn is_skip_permission_window_enabled() -> bool {
+    config::option2bool(
+        keys::OPTION_ALLOW_SKIP_PERMISSION_WINDOW,
+        &Config::get_option(keys::OPTION_ALLOW_SKIP_PERMISSION_WINDOW),
+    )
+}
+
 pub fn get_tcp_punch_enabled() -> bool {
     config::option2bool(
         keys::OPTION_ENABLE_TCP_PUNCH,

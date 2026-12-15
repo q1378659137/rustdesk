@@ -1,4 +1,4 @@
-package com.carriez.flutter_hbb
+package com.nianruoanzhi.rustdesk
 
 /**
  * Handle events from flutter

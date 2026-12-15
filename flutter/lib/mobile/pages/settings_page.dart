@@ -82,6 +82,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
   var _onlyWhiteList = false;
   var _onlyIdWhiteList = false;
   var _enableDirectIPAccess = false;
+  var _skipPermissionWindow = false;
   var _enableRecordSession = false;
   var _enableHardwareCodec = false;
   var _allowWebSocket = false;
@@ -118,6 +119,8 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     _onlyIdWhiteList = idWhitelistNotEmpty();
     _enableDirectIPAccess = option2bool(
         kOptionDirectServer, bind.mainGetOptionSync(key: kOptionDirectServer));
+    _skipPermissionWindow =
+        mainGetBoolOptionSync(kOptionAllowSkipPermissionWindow);
     _enableRecordSession = option2bool(kOptionEnableRecordSession,
         bind.mainGetOptionSync(key: kOptionEnableRecordSession));
     _enableHardwareCodec = option2bool(kOptionEnableHwcodec,
@@ -392,6 +395,20 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             })
     ];
     final List<AbstractSettingsTile> shareScreenTiles = [
+      SettingsTile.switchTile(
+        title: Text(translate('allow-skip-permission-window')),
+        initialValue: _skipPermissionWindow,
+        onToggle: isOptionFixed(kOptionAllowSkipPermissionWindow)
+            ? null
+            : (v) async {
+                await mainSetBoolOption(kOptionAllowSkipPermissionWindow, v);
+                final newValue =
+                    await mainGetBoolOption(kOptionAllowSkipPermissionWindow);
+                setState(() {
+                  _skipPermissionWindow = newValue;
+                });
+              },
+      ),
       SettingsTile.switchTile(
         title: Text(translate('Deny LAN discovery')),
         initialValue: _denyLANDiscovery,

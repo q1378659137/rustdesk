@@ -1,4 +1,4 @@
-package com.carriez.flutter_hbb
+package com.nianruoanzhi.rustdesk
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
