@@ -1,0 +1,57 @@
+# Throwaway: #17637 rustdesk.exe --server commit growth on a Windows host, official 1.5.5.
+name: Issue 17637 server memory e2e
+
+on:
+  push:
+    branches: [e2e/i17637-mem]
+    paths: [e2e/i17637/RUN]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: ${{ matrix.case }}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [dl-slow, dl-fast]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: e2e/i17637
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: rustdesk/rustdesk
+          ref: c8fcee54fa301850cbe22190e0c2dc38ba4f67bf # 1.5.5
+          path: src
+          sparse-checkout: libs/base/protos
+          persist-credentials: false
+
+      - name: Download the release
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force pkg | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.exe" -OutFile pkg\rustdesk.exe
+          if ((Get-FileHash pkg\rustdesk.exe -Algorithm SHA256).Hash -ne '24102101febd3cecd44a31b015c36221bb21bd5369a580435252b43353888cd9') { throw 'SHA-256 mismatch' }
+
+      - name: Protobuf for the client
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check -q protobuf==5.29.3 grpcio-tools==1.71.0
+          python -m grpc_tools.protoc -I src/libs/base/protos --python_out e2e/i17637 src/libs/base/protos/message.proto
+
+      - name: Run the case
+        shell: powershell
+        run: .\e2e\i17637\run.ps1 -Case "${{ matrix.case }}"
+
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-i17637-${{ matrix.case }}
+          path: C:\e2e-out\
+          retention-days: 3
