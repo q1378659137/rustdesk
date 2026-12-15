@@ -51,7 +51,9 @@ pub const OPTION_ENABLE_RECORD_SESSION: &str = "enable-record-session";
 pub const OPTION_ENABLE_BLOCK_INPUT: &str = "enable-block-input";
 pub const OPTION_ENABLE_PRIVACY_MODE: &str = "enable-privacy-mode";
 pub const OPTION_ENABLE_PERM_CHANGE_IN_ACCEPT_WINDOW: &str = "enable-perm-change-in-accept-window";
-pub const OPTION_ALLOW_SKIP_PERMISSION_WINDOW: &str = "allow-skip-permission-window";
+pub const OPTION_ALLOW_SKIP_PERMISSION_WINDOW: &str = "skip-permission-window";
+pub const OPTION_ALLOW_HIDE_PERMISSION_WINDOW_TASKBAR: &str =
+    "hide-permission-window-taskbar";
 pub const OPTION_HIDE_ELEVATE_BUTTON_IN_ACCEPT_WINDOW: &str =
     "hide-elevate-button-in-accept-window";
 pub const OPTION_ALLOW_SCOPE_VIOLATION_CLOSE: &str = "allow-scope-violation-close";
@@ -416,6 +418,7 @@ pub const KEYS_BUILDIN_SETTINGS: &[&str] = &[
     OPTION_USE_RAW_TCP_FOR_API,
     OPTION_ENABLE_PERM_CHANGE_IN_ACCEPT_WINDOW,
     OPTION_ALLOW_SKIP_PERMISSION_WINDOW,
+    OPTION_ALLOW_HIDE_PERMISSION_WINDOW_TASKBAR,
     OPTION_HIDE_ELEVATE_BUTTON_IN_ACCEPT_WINDOW,
     OPTION_ALLOW_COMMAND_LINE_SETTINGS_WHEN_SETTINGS_DISABLED,
     OPTION_QUIT_BUTTON_TEXT,

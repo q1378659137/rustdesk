@@ -493,6 +493,22 @@ pub fn core_main() -> Option<CoreMainAction> {
                     }
                     println!("{}", res);
                 } else {
+                    #[cfg(target_os = "windows")]
+                    if crate::platform::is_installed() {
+                        match crate::platform::windows::elevate(&format!(
+                            "--set-id {}",
+                            args[1]
+                        )) {
+                            Ok(true) => {
+                                println!("Requesting administrator privileges...");
+                                return None;
+                            }
+                            Err(err) => {
+                                log::error!("Failed to request elevation: {}", err);
+                            }
+                            _ => {}
+                        }
+                    }
                     println!("Installation and administrative privileges required!");
                 }
             }

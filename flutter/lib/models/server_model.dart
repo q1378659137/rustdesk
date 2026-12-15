@@ -36,7 +36,7 @@ class ServerModel with ChangeNotifier {
   bool hideCm = false;
 
   bool get _suppressCmWindow =>
-      hideCm || mainGetBoolOptionSync(kOptionAllowSkipPermissionWindow);
+      hideCm || isSkipPermissionWindowEnabled();
   int _connectStatus = 0; // Rendezvous Server status
   String _verificationMethod = "";
   String _temporaryPasswordLength = "";

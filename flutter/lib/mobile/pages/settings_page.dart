@@ -119,8 +119,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     _onlyIdWhiteList = idWhitelistNotEmpty();
     _enableDirectIPAccess = option2bool(
         kOptionDirectServer, bind.mainGetOptionSync(key: kOptionDirectServer));
-    _skipPermissionWindow =
-        mainGetBoolOptionSync(kOptionAllowSkipPermissionWindow);
+    _skipPermissionWindow = isSkipPermissionWindowEnabled();
     _enableRecordSession = option2bool(kOptionEnableRecordSession,
         bind.mainGetOptionSync(key: kOptionEnableRecordSession));
     _enableHardwareCodec = option2bool(kOptionEnableHwcodec,
@@ -396,7 +395,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     ];
     final List<AbstractSettingsTile> shareScreenTiles = [
       SettingsTile.switchTile(
-        title: Text(translate('allow-skip-permission-window')),
+        title: Text(translate('skip-permission-window')),
         initialValue: _skipPermissionWindow,
         onToggle: isOptionFixed(kOptionAllowSkipPermissionWindow)
             ? null

@@ -1629,6 +1629,19 @@ bool option2bool(String option, String value) {
   return res;
 }
 
+bool option2bool_default_true(String option, String value) {
+  if (value.isEmpty) return true;
+  return option2bool(option, value);
+}
+
+bool isSkipPermissionWindowEnabled() => option2bool_default_true(
+    kOptionAllowSkipPermissionWindow,
+    bind.mainGetOptionSync(key: kOptionAllowSkipPermissionWindow));
+
+bool isHidePermissionWindowTaskbarEnabled() => option2bool_default_true(
+    kOptionAllowHidePermissionWindowTaskbar,
+    bind.mainGetOptionSync(key: kOptionAllowHidePermissionWindowTaskbar));
+
 String bool2option(String option, bool b) {
   String res;
   if (option.startsWith('enable-') &&

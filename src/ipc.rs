@@ -1046,6 +1046,7 @@ async fn handle(data: Data, stream: &mut Connection) {
                     } else {
                         Config::set_key_confirmed(false);
                         Config::set_id(&value);
+                        crate::rendezvous_mediator::RendezvousMediator::restart();
                     }
                 } else if name == "temporary-password" {
                     password::update_temporary_password();

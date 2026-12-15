@@ -302,12 +302,30 @@ void runConnectionManagerScreen() async {
 }
 
 bool _isCmReadyToShow = false;
+bool? _cmSkipTaskbar;
+
+Future<void> _applyCmSkipTaskbar() async {
+  if (desktopType != DesktopType.cm) return;
+  final skip = isHidePermissionWindowTaskbarEnabled();
+  if (_cmSkipTaskbar == skip) return;
+  _cmSkipTaskbar = skip;
+  try {
+    await windowManager.setSkipTaskbar(skip);
+  } catch (e) {
+    debugPrint('setSkipTaskbar($skip) failed: $e');
+  }
+}
 
 showCmWindow({bool isStartup = false}) async {
   if (isStartup) {
     WindowOptions windowOptions = getHiddenTitleBarWindowOptions(
-        size: kConnectionManagerWindowSizeClosedChat, alwaysOnTop: true);
+        size: kConnectionManagerWindowSizeClosedChat,
+        alwaysOnTop: true,
+        skipTaskbar: desktopType == DesktopType.cm
+            ? isHidePermissionWindowTaskbarEnabled()
+            : null);
     await windowManager.waitUntilReadyToShow(windowOptions, null);
+    _cmSkipTaskbar = isHidePermissionWindowTaskbarEnabled();
     bind.mainHideDock();
     await Future.wait([
       windowManager.show(),
@@ -319,6 +337,7 @@ showCmWindow({bool isStartup = false}) async {
         kConnectionManagerWindowSizeClosedChat, Alignment.topRight);
     _isCmReadyToShow = true;
   } else if (_isCmReadyToShow) {
+    await _applyCmSkipTaskbar();
     if (await windowManager.getOpacity() != 1) {
       await windowManager.setOpacity(1);
       await windowManager.focus();
@@ -333,9 +352,13 @@ showCmWindow({bool isStartup = false}) async {
 hideCmWindow({bool isStartup = false}) async {
   if (isStartup) {
     WindowOptions windowOptions = getHiddenTitleBarWindowOptions(
-        size: kConnectionManagerWindowSizeClosedChat);
+        size: kConnectionManagerWindowSizeClosedChat,
+        skipTaskbar: desktopType == DesktopType.cm
+            ? isHidePermissionWindowTaskbarEnabled()
+            : null);
     windowManager.setOpacity(0);
     await windowManager.waitUntilReadyToShow(windowOptions, null);
+    _cmSkipTaskbar = isHidePermissionWindowTaskbarEnabled();
     bind.mainHideDock();
     await windowManager.minimize();
     await windowManager.hide();
@@ -402,7 +425,8 @@ WindowOptions getHiddenTitleBarWindowOptions(
     {bool isMainWindow = false,
     Size? size,
     bool center = false,
-    bool? alwaysOnTop}) {
+    bool? alwaysOnTop,
+    bool? skipTaskbar}) {
   var defaultTitleBarStyle = TitleBarStyle.hidden;
   // we do not hide titlebar on win7 because of the frame overflow.
   if (kUseCompatibleUiMode) {
@@ -412,7 +436,7 @@ WindowOptions getHiddenTitleBarWindowOptions(
     size: size,
     center: center,
     backgroundColor: (isMacOS && isMainWindow) ? null : Colors.transparent,
-    skipTaskbar: false,
+    skipTaskbar: skipTaskbar ?? false,
     titleBarStyle: defaultTitleBarStyle,
     alwaysOnTop: alwaysOnTop,
   );

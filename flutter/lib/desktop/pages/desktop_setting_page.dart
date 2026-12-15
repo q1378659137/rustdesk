@@ -1296,9 +1296,22 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
                 enabled: enabled, fakeValue: fakeValue),
             _OptionCheckBox(
                 context,
-                'allow-skip-permission-window',
+                'skip-permission-window',
                 kOptionAllowSkipPermissionWindow,
-                enabled: enabled, fakeValue: fakeValue),
+                enabled: enabled,
+                optGetter: isSkipPermissionWindowEnabled,
+                optSetter: (key, v) async {
+                  await mainSetBoolOption(key, v);
+                }),
+            _OptionCheckBox(
+                context,
+                'hide-permission-window-taskbar',
+                kOptionAllowHidePermissionWindowTaskbar,
+                enabled: enabled,
+                optGetter: isHidePermissionWindowTaskbarEnabled,
+                optSetter: (key, v) async {
+                  await mainSetBoolOption(key, v);
+                }),
           ],
         ),
       ]);

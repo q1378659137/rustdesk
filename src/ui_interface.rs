@@ -1555,7 +1555,7 @@ pub async fn change_id_shared(id: String, old_id: String) -> String {
     res
 }
 
-pub async fn change_id_shared_(id: String, old_id: String) -> &'static str {
+pub async fn change_id_shared_(id: String, _old_id: String) -> &'static str {
     if !hbb_common::is_valid_custom_id(&id) {
         log::debug!(
             "debugging invalid id: \"{id}\", len: {}, base64: \"{}\"",
@@ -1567,54 +1567,29 @@ pub async fn change_id_shared_(id: String, old_id: String) -> &'static str {
         return INVALID_FORMAT;
     }
 
+    // Like ssrgmbh/change-rustdesk-id option 3: write the custom ID locally,
+    // without requiring the rendezvous server to accept a RegisterPk rename.
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    let uuid = Bytes::from(
-        hbb_common::machine_uid::get()
-            .unwrap_or("".to_owned())
-            .as_bytes()
-            .to_vec(),
-    );
-    #[cfg(any(target_os = "android", target_os = "ios"))]
-    let uuid = Bytes::from(hbb_common::get_uuid());
-
-    if uuid.is_empty() {
-        log::error!("Failed to change id, uuid is_empty");
-        return UNKNOWN_ERROR;
-    }
-
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    let rendezvous_servers = crate::ipc::get_rendezvous_servers(1_000).await;
-    #[cfg(any(target_os = "android", target_os = "ios"))]
-    let rendezvous_servers = Config::get_rendezvous_servers();
-
-    let mut futs = Vec::new();
-    let err: Arc<Mutex<&str>> = Default::default();
-    for rendezvous_server in rendezvous_servers {
-        let err = err.clone();
-        let id = id.to_owned();
-        let uuid = uuid.clone();
-        let old_id = old_id.clone();
-        futs.push(tokio::spawn(async move {
-            let tmp = check_id(rendezvous_server, old_id, id, uuid).await;
-            if !tmp.is_empty() {
-                *err.lock().unwrap() = tmp;
-            }
-        }));
-    }
-    join_all(futs).await;
-    let err = *err.lock().unwrap();
-    if err.is_empty() {
-        #[cfg(not(any(target_os = "android", target_os = "ios")))]
-        crate::ipc::set_config_async("id", id.to_owned()).await.ok();
-        #[cfg(any(target_os = "android", target_os = "ios"))]
-        {
+    {
+        if let Err(err) = crate::ipc::set_config_async("id", id.clone()).await {
+            log::warn!(
+                "Failed to set custom id via IPC: {err}, fallback to local config"
+            );
             Config::set_key_confirmed(false);
             Config::set_id(&id);
         }
     }
-    err
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        Config::set_key_confirmed(false);
+        Config::set_id(&id);
+    }
+    crate::rendezvous_mediator::RendezvousMediator::restart();
+    log::info!("Custom ID changed locally to {}", id);
+    ""
 }
 
+#[allow(dead_code)]
 async fn check_id(
     rendezvous_server: String,
     old_id: String,
