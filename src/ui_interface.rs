@@ -1584,6 +1584,9 @@ pub async fn change_id_shared_(id: String, _old_id: String) -> &'static str {
         Config::set_key_confirmed(false);
         Config::set_id(&id);
     }
+    // rendezvous_mediator（以及 ipc）模块在 iOS 目标下不参与编译（见 src/lib.rs 的 cfg），
+    // 这里必须按平台加 cfg，否则 iOS 会报找不到 rendezvous_mediator。
+    #[cfg(not(target_os = "ios"))]
     crate::rendezvous_mediator::RendezvousMediator::restart();
     log::info!("Custom ID changed locally to {}", id);
     ""
